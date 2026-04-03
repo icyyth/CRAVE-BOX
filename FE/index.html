@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CraveBox – Săn hộp bánh bí ẩn</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,600;0,700;0,900;1,600;1,700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+<!-- Preload images -->
+<link rel="preload" as="image" href="https://picsum.photos/id/106/300/200">
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav id="navbar">
+  <div class="logo" onclick="showPage('shop')">Crave<span>Box</span></div>
+  <div class="nav-tabs">
+    <button class="nav-tab active" onclick="showPage('shop')" id="tab-shop">🏪 Cửa hàng</button>
+    <button class="nav-tab" onclick="showPage('orders')" id="tab-orders">📦 Đơn hàng</button>
+    <button class="nav-tab" onclick="showPage('partner')" id="tab-partner">🤝 Đối tác</button>
+  </div>
+  <div class="nav-right">
+    <button class="cart-btn" onclick="showPage('cart')">
+      🛒 Giỏ hàng
+      <span class="cart-badge" id="cart-badge">0</span>
+    </button>
+  </div>
+</nav>
+
+<!-- ══ PAGE: SHOP ══ -->
+<div class="page active" id="page-shop">
+  <div class="shop-hero">
+    <div>
+      <h1>Săn hộp bánh<br><em>bí ẩn</em> hôm nay</h1>
+      <p>Bánh tươi cuối ngày từ các tiệm uy tín — giảm 50–70%. Số lượng có hạn, nhanh tay kẻo hết!</p>
+    </div>
+    <div class="hero-box-preview">
+      <span class="hbp-emoji">🎁</span>
+      <div class="hbp-label">Còn hôm nay</div>
+      <div class="hbp-val" id="boxes-left">24 hộp</div>
+    </div>
+  </div>
+
+  <div class="filter-bar">
+    <span class="filter-label">Lọc:</span>
+    <button class="filter-btn active" data-filter="all" onclick="filterProducts('all',this)">Tất cả</button>
+    <button class="filter-btn" data-filter="macro" onclick="filterProducts('macro',this)">🥐 Bánh mặn</button>
+    <button class="filter-btn" data-filter="sweet" onclick="filterProducts('sweet',this)">🎂 Bánh ngọt</button>
+    <button class="filter-btn" data-filter="drink" onclick="filterProducts('drink',this)">☕ Kèm đồ uống</button>
+    <span class="filter-sep"></span>
+    <select class="sort-select" onchange="sortProducts(this.value)">
+      <option value="default">Sắp xếp mặc định</option>
+      <option value="price-asc">Giá tăng dần</option>
+      <option value="price-desc">Giá giảm dần</option>
+      <option value="discount">Giảm giá nhiều nhất</option>
+    </select>
+  </div>
+
+  <div class="shop-content">
+    <div class="shop-grid" id="product-grid"></div>
+  </div>
+</div>
+
+<!-- ══ PAGE: CART ══ -->
+<div class="page" id="page-cart">
+  <div class="cart-layout">
+    <div>
+      <h2 class="cart-section-title">🛒 Giỏ hàng của bạn</h2>
+      <div id="cart-items-container"></div>
+    </div>
+    <div class="cart-summary" id="cart-summary-panel">
+      <div class="cs-title">Tóm tắt đơn hàng</div>
+      <div class="cs-row"><span>Tạm tính</span><span id="cs-subtotal">0₫</span></div>
+      <div class="cs-row"><span>Phí vận chuyển</span><span style="color:var(--green);font-weight:600">Miễn phí ✓</span></div>
+      <div class="cs-row"><span>Tiết kiệm được</span><span style="color:var(--coral);font-weight:600" id="cs-saved">0₫</span></div>
+      <div class="cs-row total"><span>Tổng cộng</span><span id="cs-total">0₫</span></div>
+      <div class="cs-note">🌿 Bạn đã cứu <strong id="cs-saved-count">0</strong> hộp bánh khỏi bị lãng phí hôm nay!</div>
+      <button class="checkout-btn" onclick="showPage('checkout')">Tiến hành thanh toán →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ PAGE: CHECKOUT ══ -->
+<div class="page" id="page-checkout">
+  <div class="checkout-layout">
+    <div class="checkout-form">
+      <div class="cf-title">📋 Thông tin đặt hàng</div>
+
+      <div class="cf-section">
+        <div class="cf-section-label">Thông tin người nhận</div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Họ và tên *</label>
+            <input type="text" placeholder="Nguyễn Văn A" id="cf-name">
+          </div>
+          <div class="form-group">
+            <label>Số điện thoại *</label>
+            <input type="tel" placeholder="0909 xxx xxx" id="cf-phone">
+          </div>
+        </div>
+        <div class="form-row full">
+          <div class="form-group">
+            <label>Email</label>
+            <input type="email" placeholder="email@example.com" id="cf-email">
+          </div>
+        </div>
+      </div>
+
+      <div class="cf-section">
+        <div class="cf-section-label">Thời gian & địa điểm lấy hàng</div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Chọn cửa hàng *</label>
+            <select id="cf-store">
+              <option value="">-- Chọn tiệm --</option>
+              <option>🥐 Maison de Pain – Q.10</option>
+              <option>🧁 Le Petit Four – Thủ Đức</option>
+              <option>🎂 Bánh Ngọt Sài Gòn – Q.1</option>
+              <option>🥖 Croissant Corner – Bình Thạnh</option>
+              <option>🍰 Sweet Studio – Q.3</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Khung giờ lấy hàng *</label>
+            <select id="cf-time">
+              <option value="">-- Chọn giờ --</option>
+              <option>17:00 – 17:30</option>
+              <option>17:30 – 18:00</option>
+              <option>18:00 – 18:30</option>
+              <option>18:30 – 19:00</option>
+              <option>19:00 – 19:30</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row full">
+          <div class="form-group">
+            <label>Ghi chú (dị ứng, yêu cầu đặc biệt)</label>
+            <textarea placeholder="VD: Dị ứng hạt đậu phộng, không lấy bánh trà xanh..." id="cf-note"></textarea>
+          </div>
+        </div>
+      </div>
+
+      <div class="cf-section">
+        <div class="cf-section-label">Phương thức thanh toán</div>
+        <div class="payment-methods">
+          <label class="pay-option selected" onclick="selectPay(this)">
+            <input type="radio" name="pay" value="qr" checked>
+            <span class="pay-icon">📱</span>
+            <div class="pay-option-info">
+              <div class="pay-option-name">Chuyển khoản QR / Ví điện tử</div>
+              <div class="pay-option-desc">MoMo, ZaloPay, VietQR — thanh toán ngay</div>
+            </div>
+          </label>
+          <label class="pay-option" onclick="selectPay(this)">
+            <input type="radio" name="pay" value="cash">
+            <span class="pay-icon">💵</span>
+            <div class="pay-option-info">
+              <div class="pay-option-name">Thanh toán khi nhận hàng</div>
+              <div class="pay-option-desc">Trả tiền mặt trực tiếp tại cửa hàng</div>
+            </div>
+          </label>
+        </div>
+      </div>
+
+      <button class="place-order-btn" onclick="placeOrder()">🎉 Đặt hàng ngay</button>
+    </div>
+
+    <div class="checkout-mini">
+      <div class="cs-title" style="font-size:1rem">Đơn hàng của bạn</div>
+      <div class="cms-items" id="cms-items"></div>
+      <div class="cms-divider"></div>
+      <div class="cms-total-row">
+        <span class="cms-total-label">Tổng cộng</span>
+        <span class="cms-total-val" id="cms-total">0₫</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ PAGE: ORDERS ══ -->
+<div class="page" id="page-orders">
+  <div class="orders-wrap">
+    <div class="orders-header">
+      <h2>📦 Đơn hàng</h2>
+      <div class="order-tabs">
+        <button class="order-tab active" onclick="filterOrders('all',this)">Tất cả</button>
+        <button class="order-tab" onclick="filterOrders('pending',this)">Chờ lấy</button>
+        <button class="order-tab" onclick="filterOrders('ready',this)">Sẵn sàng</button>
+        <button class="order-tab" onclick="filterOrders('done',this)">Đã lấy</button>
+      </div>
+    </div>
+    <div class="orders-list" id="orders-list"></div>
+  </div>
+</div>
+
+<!-- ══ PAGE: PARTNER ══ -->
+<div class="page" id="page-partner">
+  <div class="partner-hero">
+    <h1>Biến hàng tồn thành<br><em>dòng tiền</em> mới</h1>
+    <p>Tham gia CraveBox — giải phóng bánh cuối ngày, thu hồi chi phí nguyên liệu, tiếp cận 15.000+ khách hàng trẻ.</p>
+  </div>
+
+  <div class="partner-benefits">
+    <div class="pb-card">
+      <span class="pb-icon">💰</span>
+      <span class="pb-num">15%</span>
+      <h4>Phí hoa hồng thấp nhất</h4>
+      <p>Thấp hơn nhiều so với Grab (25–30%). Bạn giữ lại phần lớn doanh thu từ hàng tồn.</p>
+    </div>
+    <div class="pb-card">
+      <span class="pb-icon">📊</span>
+      <span class="pb-num">Free</span>
+      <h4>Báo cáo Data Insight</h4>
+      <p>Miễn phí 8 tháng đầu. Tối ưu lượng bánh sản xuất, giảm lãng phí có hệ thống.</p>
+    </div>
+    <div class="pb-card">
+      <span class="pb-icon">🎯</span>
+      <span class="pb-num">15K+</span>
+      <h4>Khách hàng tiềm năng</h4>
+      <p>Sinh viên TP.HCM — tệp khách trung thành, hay chia sẻ, và quay lại thường xuyên.</p>
+    </div>
+  </div>
+
+  <div class="partner-form-wrap">
+    <div class="partner-form">
+      <div class="pf-title">🥖 Đăng ký làm đối tác</div>
+
+      <div class="pf-label">Thông tin tiệm bánh</div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Tên tiệm *</label>
+          <input type="text" placeholder="VD: Maison de Pain" id="pf-name">
+        </div>
+        <div class="form-group">
+          <label>Số điện thoại *</label>
+          <input type="tel" placeholder="0909 xxx xxx" id="pf-phone">
+        </div>
+      </div>
+      <div class="form-row full">
+        <div class="form-group">
+          <label>Địa chỉ cửa hàng *</label>
+          <input type="text" placeholder="123 Đường ABC, Phường XYZ, TP.HCM" id="pf-address">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Loại bánh chủ yếu</label>
+          <select id="pf-type">
+            <option>Bánh Tây (Croissant, bánh mì Pháp)</option>
+            <option>Bánh kem / Bánh ngọt</option>
+            <option>Bánh mì thủ công</option>
+            <option>Bánh trà sữa / Dessert</option>
+            <option>Đa dạng</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Số hộp dư trung bình/ngày</label>
+          <select id="pf-boxes">
+            <option>1 – 5 hộp</option>
+            <option>5 – 10 hộp</option>
+            <option>10 – 20 hộp</option>
+            <option>Hơn 20 hộp</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="pf-divider"></div>
+      <div class="pf-label">Thông tin liên hệ</div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Người liên hệ *</label>
+          <input type="text" placeholder="Họ tên người phụ trách" id="pf-contact">
+        </div>
+        <div class="form-group">
+          <label>Email *</label>
+          <input type="email" placeholder="email@tiembanhcua.ban" id="pf-email">
+        </div>
+      </div>
+      <div class="form-row full">
+        <div class="form-group">
+          <label>Giới thiệu ngắn về tiệm</label>
+          <textarea placeholder="Tiệm chúng tôi chuyên về... Chúng tôi muốn tham gia CraveBox vì..." id="pf-bio"></textarea>
+        </div>
+      </div>
+
+      <button class="submit-partner-btn" onclick="submitPartner()">✅ Gửi đơn đăng ký đối tác</button>
+    </div>
+  </div>
+</div>
+
+<!-- SUCCESS MODAL -->
+<div class="modal-overlay" id="modal">
+  <div class="modal-box">
+    <span class="modal-emoji" id="modal-emoji">🎉</span>
+    <div class="modal-title" id="modal-title">Đặt hàng thành công!</div>
+    <div class="modal-sub" id="modal-sub">Hộp bánh bí ẩn của bạn đang được chuẩn bị.</div>
+    <div class="modal-code" id="modal-code" style="display:none"></div>
+    <button class="modal-btn" id="modal-btn" onclick="closeModal()">Xem đơn hàng</button>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script src="js/data.js"></script>
+<script src="js/utils.js"></script>
+<script src="js/cart.js"></script>
+<script src="js/products.js"></script>
+<script src="js/checkout.js"></script>
+<script src="js/orders.js"></script>
+<script src="js/partner.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
